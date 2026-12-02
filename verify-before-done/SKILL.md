@@ -11,7 +11,9 @@ A change is "done" only when you have watched it work. Static gates (typecheck, 
 
 Before saying done / fixed / implemented / passing, or committing a nontrivial change:
 
-1. **Run the affected tests** — the specs that cover the changed behavior, not just the suite that happened to be open. If none cover it, say so.
+1. **Run the affected tests** — the specs that cover the changed behavior, not just the suite that happened to be open. If none cover it, say so. A regression shows up where nothing changed, so widen the run:
+   - Changed code that other features import → find those features and run their specs too
+   - CI does not run the full suite before merge → before hand-over, run the project's fast critical-path subset, or the full suite for a large branch or app-wide code
 2. **Exercise the changed behavior itself** — drive the real flow, not a proxy:
    - UI → your project's browser-driving skill (navigate, click, observe the actual result)
    - API/backend → the real request (curl, spec, or console) against a running stack
