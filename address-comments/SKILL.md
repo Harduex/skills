@@ -28,6 +28,7 @@ The receiving side of code review: turn reviewer feedback on a merge/pull reques
 ## Phase 3 — Validate each comment
 
 - Read the anchored file and every premise the comment relies on (compiler strictness flags, dependency arrays, sibling corpus, the SQL or config it refers to). Suggestion blocks span a line *range* — read the whole range, not just the anchor line.
+- **A suggestion block can be written against an older copy of the branch.** Check that it builds at the MR/PR head before you call it applied. If it does not, apply it by hand and say so in the reply, so that nobody clicks the forge's Apply button.
 - **Read the comment's scope exactly.** A comment anchored on one block means that block — widening a narrow ask ("trim these lists" ≠ "trim the whole file") is how valid comments turn into regressions. When tempted to widen, ask first.
 - Classify with evidence: `valid` / `valid but latent` / `invalid (state why, with file:line proof)` / `already handled` / `unclear code` / `question — answer only, no code change` / `product decision — the comment changes user-visible behavior (what is shown, when, or where)`.
 - **A question that shows the reviewer could not follow the code** ("what does this do?", "why is this needed?") means the next reader will stumble on it too, and an answer in the thread never reaches them. Classify it `unclear code` and propose the smallest change that answers it in the code: a clearer name or shape first, otherwise a comment that says why. Keep `question — answer only` for questions about intent, decisions or context the code is not expected to carry, or whose answer a regular reader of this code already knows.
@@ -35,7 +36,7 @@ The receiving side of code review: turn reviewer feedback on a merge/pull reques
 
 ## Phase 4 — Report, then gate
 
-Report **item by item: quote the original comment verbatim, then your verdict, evidence, and proposed action directly beneath it.** A thematic summary or bare table is not acceptable as the primary format. Tag every item with a short stable ID (C1, D1…) so the user can reply by ID. End with a recommendation, then ask which items to act on — include "reply explaining why" as the offered disposition for anything not fixed, and don't bake "drop the invalid ones" into the options: the user may want a harmless fix anyway.
+Report **item by item: quote the original comment verbatim, then your verdict, evidence, and proposed action directly beneath it.** A thematic summary or bare table is not acceptable as the primary format. Tag every item with a short stable ID (C1, D1…) so the user can reply by ID. List the items by the date they were posted, in the direction the user wants, and in any later list (reply drafts, status) open each item with the first words of its comment, so the user can find it on the MR/PR page. End with a recommendation, then ask which items to act on — include "reply explaining why" as the offered disposition for anything not fixed, and don't bake "drop the invalid ones" into the options: the user may want a harmless fix anyway.
 
 **Nothing is edited before the user picks scope** — unless the opening instruction already authorized fixing (e.g. "apply the valid ones"), in which case fix but still gate everything outward.
 

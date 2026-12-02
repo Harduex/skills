@@ -23,6 +23,7 @@ glab api --paginate "projects/<group>%2F<repo>/merge_requests/<iid>/discussions?
 
 - Useful per-note fields: `.notes[].author.username`, `.resolvable`, `.resolved`, `.system` (skip true), `.position.new_path`, `.position.new_line`, and the discussion `.id` (needed for replies). Unresolved filter: `any(.notes[]; .resolvable and (.resolved | not))`.
 - Completeness check: also list the author's non-resolvable general notes and already-resolved threads before reporting "N comments total".
+- Answered check: a thread is answered when the author replied after the reviewer's last note, reacted to that note, or resolved the thread. `/discussions` does not return reactions, so read them per note: `glab api "projects/<group>%2F<repo>/merge_requests/<iid>/notes/<note_id>/award_emoji"`.
 - Burst `glab api` calls can intermittently return `ERROR Unauthenticated` (rate limit). Prefer the native subcommands; never wrap the API in retry/backoff loops.
 
 ### Baseline
