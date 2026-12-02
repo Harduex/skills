@@ -1,5 +1,12 @@
 # Changelog
 
+## v5.3.0
+
+- **`verify-before-done` widens its test run to catch regressions.** It also runs the specs
+  of other features that import the changed code. When CI does not run the full suite before
+  merge, it runs the project's fast critical-path subset before hand-over, or the full suite
+  for a large branch or app-wide code.
+
 ## v5.2.2
 
 - **Leak audits run before the final human handoff in both run modes.** Phase 8
