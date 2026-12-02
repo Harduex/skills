@@ -1,5 +1,19 @@
 # Changelog
 
+## v5.3.1
+
+- **`break-testing` walks the main tasks the way their user would.** Starting where the user
+  starts and using only their inputs, it reports extra steps, knowledge the product does not
+  show, and inconsistencies with similar screens as questions. A script that jumps straight to
+  a control or state never meets that friction.
+- **`address-comments` checks that a suggestion block builds before calling it applied.** A
+  suggestion can be written against an older copy of the branch. When it does not build, it is
+  applied by hand and the reply says so. A thread also counts as answered when the author
+  reacted to the reviewer's last note; GitLab reactions are read per note. Lists follow the
+  posting date in the user's direction and open each item with its comment's first words.
+- **`distribute-fixups` keeps a target commit building when a fix uses a name a later commit
+  introduces**, with `exec` lines in the todo, and leaves no backup tags or branches behind.
+
 ## v5.3.0
 
 - **`verify-before-done` widens its test run to catch regressions.** It also runs the specs
