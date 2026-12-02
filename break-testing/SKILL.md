@@ -11,6 +11,8 @@ Before the first action, make sure you can run to the end without the human: sig
 
 Reach every state only by means a real user or client has; a script may click real controls and read state. A result that needed a called handler, hand-written storage, emulated input or a dev-only build is a lead to confirm the real way, not a bug.
 
+Also do the feature's main tasks the way its intended user would, start to finish: begin where they begin, and use only the inputs they have. A script that jumps straight to a control or a state skips the friction a person meets. Look at what each step shows beside the product's similar screens or responses. Note where a task takes more steps than it should, where it needs knowledge the product does not show (a name, a term to search for), and anything inconsistent with its neighbors. Report these as questions, not bugs.
+
 Report only what you watched happen, worst first. Re-run each bug once from a clean state, or say it was seen once, and give what the spec says should have happened. Run the previous build before saying anything about it. Keep improvement ideas, and behavior the spec doesn't decide, apart from the bugs, as questions for the human. Say "works" only about the exact cases you ran, and list the rest as not tested.
 
 Finish by removing your test data and showing it is gone.
