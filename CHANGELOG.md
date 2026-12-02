@@ -1,5 +1,21 @@
 # Changelog
 
+## v5.4.0
+
+- **`manage-backlog` tracks tasks in a local task folder when a project has no tracker.** Each
+  task is one Markdown file, with its status, labels, dependencies and position in the
+  frontmatter, under `docs/backlog/` by default; an existing folder is adopted. New tasks
+  start in an unranked Backlog column, and triage moves them to To Do, whose order is the
+  ranking; a move rewrites only the moved file. Turning a roadmap
+  entry into tasks adds one `Tasks:` line with their IDs to the roadmap. Jira and the other
+  trackers work as before. The file format follows
+  [Backlog.md](https://github.com/MrLesk/Backlog.md) (MIT), so its own boards open the same
+  folder without an install in the skill.
+- **`manage-backlog` shows a local task folder as an offline kanban board.** A bundled script
+  writes one read-only HTML page with To Do numbered and blocked tasks tagged; a click on a
+  card opens its description. The agent then
+  offers Backlog.md's live drag-and-drop board, and runs it only after a yes.
+
 ## v5.3.1
 
 - **`break-testing` walks the main tasks the way their user would.** Starting where the user
