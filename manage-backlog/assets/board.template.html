@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task board</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#f5f6f8; --column:#e9ecf1; --card:#ffffff; --line:#d5dae3;
+    --text:#1c2230; --muted:#5d6779; --accent:#2f6fde;
+    --blocked-bg:#fde7e4; --blocked-fg:#a3271b; --label-bg:#e4ebf8; --label-fg:#2b4f8f;
+    --font-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f131a; --column:#171d27; --card:#1f2632; --line:#2c3543;
+      --text:#e6ebf3; --muted:#97a2b5; --accent:#7aa7ff;
+      --blocked-bg:#4a1f1b; --blocked-fg:#ffb4aa; --label-bg:#243450; --label-fg:#b9cdf5;
+    }
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{background:var(--bg); color:var(--text); font:14px/1.45 var(--font-sans); padding:20px 16px 12px;}
+  header{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; margin:0 0 16px;}
+  h1{font-size:20px; margin:0;}
+  .meta{color:var(--muted); font-size:13px;}
+  .warnings{margin:0 0 16px; padding:8px 12px; border:1px solid var(--blocked-fg); border-radius:8px;
+    color:var(--blocked-fg); background:var(--blocked-bg); font-size:13px;}
+  .warnings ul{margin:4px 0 0; padding-left:18px;}
+  .board{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(240px,1fr); gap:12px;
+    overflow-x:auto; align-items:start; padding-bottom:8px;}
+  .column{background:var(--column); border-radius:10px; padding:10px; min-height:80px;}
+  .column h2{display:flex; justify-content:space-between; font-size:13px; font-weight:600;
+    text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:2px 4px 10px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:9px 10px;
+    margin:0 0 8px; display:grid; gap:6px; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;}
+  .card:hover,.card:focus-visible{border-color:var(--accent); outline:none;}
+  .card-head{display:flex; align-items:center; gap:8px;}
+  .rank{color:var(--muted); font:12px var(--font-mono); min-width:1.6em;}
+  .id{font:12px var(--font-mono); color:var(--accent);}
+  .title{font-weight:500; overflow-wrap:anywhere;}
+  .tags{display:flex; flex-wrap:wrap; gap:4px;}
+  .tag{font-size:11px; padding:1px 7px; border-radius:999px; background:var(--label-bg); color:var(--label-fg);}
+  .tag.blocked{background:var(--blocked-bg); color:var(--blocked-fg); font-weight:600;}
+  .empty{color:var(--muted); font-size:13px; margin:4px;}
+  footer{color:var(--muted); font-size:12px; margin-top:16px;}
+  footer a{color:var(--accent);}
+  dialog{width:min(640px, calc(100% - 32px)); border:1px solid var(--line); border-radius:12px;
+    background:var(--card); color:var(--text); padding:0;}
+  dialog::backdrop{background:rgba(0,0,0,.45);}
+  .preview-head{display:flex; align-items:center; gap:8px; padding:14px 16px 0;}
+  .preview-close{margin-left:auto; background:none; border:0; font-size:22px; line-height:1; color:var(--muted); cursor:pointer;}
+  dialog h2{font-size:18px; margin:6px 16px 8px;}
+  dialog .tags{padding:0 16px;}
+  .preview-meta{color:var(--muted); font-size:12px; padding:6px 16px 0;}
+  .preview-body{padding:8px 16px 18px; overflow-wrap:anywhere; max-height:60vh; overflow:auto;}
+  .preview-body h3{font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:14px 0 6px;}
+  .preview-body p{margin:0 0 6px; white-space:pre-wrap;}
+  .preview-body ul{margin:0 0 6px; padding-left:18px;}
+  @media (max-width:640px){ .board{grid-auto-flow:row; grid-auto-columns:auto;} }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="project"></h1>
+  <span class="meta" id="summary"></span>
+</header>
+<div class="warnings" id="warnings" hidden><strong>Warnings</strong><ul></ul></div>
+<main class="board" id="board"></main>
+<dialog id="preview" aria-labelledby="preview-title">
+  <div class="preview-head">
+    <span class="id" id="preview-id"></span>
+    <span class="tag" id="preview-status"></span>
+    <button class="preview-close" type="button" aria-label="Close">&times;</button>
+  </div>
+  <h2 id="preview-title"></h2>
+  <div class="tags" id="preview-tags"></div>
+  <div class="preview-meta" id="preview-meta"></div>
+  <div class="preview-body" id="preview-body"></div>
+</dialog>
+<footer>
+  Read-only snapshot generated <span id="generated"></span>. Click a card to read it; ask the agent to change tasks.
+  The file format follows <a href="https://github.com/MrLesk/Backlog.md">Backlog.md</a>,
+  whose own board can open the same folder.
+</footer>
+<script>
+const DATA = __BOARD_DATA__;
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function tagsFor(task) {
+  const tags = el("div", "tags");
+  if (task.blocked) tags.append(el("span", "tag blocked", "blocked"));
+  task.labels.filter(label => label !== "blocked").forEach(label => tags.append(el("span", "tag", label)));
+  return tags;
+}
+
+// Light Markdown for the preview: headings, list items and checkboxes; everything else stays plain text.
+function renderBody(container, body) {
+  container.replaceChildren();
+  if (!body) { container.append(el("p", "empty", "No description.")); return; }
+  let list = null;
+  body.split("\n").forEach(line => {
+    const heading = line.match(/^#{1,6}\s+(.*)$/);
+    const item = line.match(/^\s*[-*]\s+(\[([ xX])\]\s+)?(.*)$/);
+    if (heading) { list = null; container.append(el("h3", "", heading[1])); }
+    else if (item) {
+      if (!list) { list = el("ul"); container.append(list); }
+      const mark = item[1] ? (item[2].trim() ? "\u2611 " : "\u2610 ") : "";
+      list.append(el("li", "", mark + item[3]));
+    }
+    else { list = null; if (line.trim()) container.append(el("p", "", line)); }
+  });
+}
+
+const preview = document.getElementById("preview");
+preview.querySelector(".preview-close").addEventListener("click", () => preview.close());
+preview.addEventListener("click", event => { if (event.target === preview) preview.close(); });
+
+function openPreview(task) {
+  document.getElementById("preview-id").textContent = task.id;
+  document.getElementById("preview-status").textContent = task.status;
+  document.getElementById("preview-title").textContent = task.title;
+  document.getElementById("preview-tags").replaceWith(Object.assign(tagsFor(task), {id: "preview-tags"}));
+  document.getElementById("preview-meta").textContent =
+    task.dependencies.length ? "Depends on " + task.dependencies.join(", ") : "";
+  renderBody(document.getElementById("preview-body"), task.body);
+  preview.showModal();
+}
+
+function card(task, rank) {
+  const node = el("button", "card");
+  node.type = "button";
+  node.addEventListener("click", () => openPreview(task));
+  const head = el("div", "card-head");
+  if (rank) head.append(el("span", "rank", rank + "."));
+  head.append(el("span", "id", task.id));
+  node.append(head, el("div", "title", task.title));
+  const tags = tagsFor(task);
+  if (tags.childElementCount) node.append(tags);
+  return node;
+}
+
+document.getElementById("project").textContent = DATA.project;
+document.getElementById("generated").textContent = DATA.generated_at;
+const total = DATA.statuses.reduce((sum, status) => sum + DATA.columns[status].length, 0);
+document.getElementById("summary").textContent = total + (total === 1 ? " task" : " tasks");
+
+if (DATA.warnings.length) {
+  const box = document.getElementById("warnings");
+  DATA.warnings.forEach(message => box.querySelector("ul").append(el("li", "", message)));
+  box.hidden = false;
+}
+
+const board = document.getElementById("board");
+DATA.statuses.forEach(status => {
+  const tasks = DATA.columns[status];
+  const column = el("section", "column");
+  const heading = el("h2");
+  heading.append(el("span", "", status), el("span", "", String(tasks.length)));
+  column.append(heading);
+  const ranked = status === DATA.ranked_status;
+  tasks.forEach((task, position) => column.append(card(task, ranked ? position + 1 : 0)));
+  if (!tasks.length) column.append(el("p", "empty", "No tasks"));
+  board.append(column);
+});
+</script>
+</body>
+</html>

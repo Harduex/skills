@@ -22,7 +22,7 @@ The canonical skill contains no populated records.
 |---|---|
 | `schema_version` | Integer format version, initially 1 |
 | `trackers.<id>` | A short slug that names the tracker, for example `team-jira` or `app-roadmap` |
-| `trackers.<id>.type` | Tracker kind, for example `jira`, `notion`, `linear`, `github`, `roadmap-file` |
+| `trackers.<id>.type` | Tracker kind, for example `jira`, `notion`, `linear`, `github`, `task-folder`, `roadmap-file` |
 | `trackers.<id>.connection` | The service the tracker lives on (site URL or workspace id, database id, or file path), plus the kind of connector or CLI that reached it. Tool names differ between agents, so do not store them |
 | `trackers.<id>.scope_query` | The query for every open item in scope, both not started and in progress, in the tracker's own syntax. For a file: a plain rule, such as "entries whose status is not done" |
 | `trackers.<id>.in_progress_statuses` | The statuses, or the status category, that mean an item is in progress. Every other open status means not started |
@@ -38,6 +38,19 @@ The canonical skill contains no populated records.
 
 Several folders can point to one tracker.
 A worktree or a second clone matches by its remote.
+
+A `task-folder` tracker fills these fields as follows:
+
+- `connection`: the task folder's path in the repository, such as `docs/backlog`, reached by file access
+- `scope_query`: "tasks in the folder's `tasks/` whose status is not the last status"
+- `in_progress_statuses`: `["In Progress"]`, or the statuses the user names
+- `ranking_home`: `tracker`, because the `ordinal` values hold the order
+- `close`: the last status for done, and the folder's `archive/tasks/` for other resolutions
+- `link_pattern`: the task file's URL through the repository, with `{file}` and spaces written as `%20`; without a remote, a relative path in angle brackets, such as `<docs/backlog/tasks/task-1 - Title.md>`
+- `ownership`: left out, because Setup does not ask it for a task folder
+- `tiers`: empty, because a task folder has no groups
+
+In `last_run.items[]`, a not-started task of a task folder has `tier: null`.
 
 ## decisions.json
 
