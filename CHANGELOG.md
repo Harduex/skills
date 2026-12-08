@@ -1,5 +1,21 @@
 # Changelog
 
+## v5.5.0
+
+- **`using-evolving-harness` runs review and break-testing in new sessions with a blind
+  brief.** In both run modes, the build session starts phases 6 and 7 itself. Each new
+  session gets only the requirement source, the diff location, how to run the change, and
+  the governing rules, quoted. It never gets the build's reasoning or test evidence, so it
+  does not inherit the build's blind spots. It tests the running change, reports to the build
+  session and edits nothing. The build session verifies and fixes, and starts a new session
+  after a Critical or High fix. Where a new session would wait on the human, a
+  fresh-context subagent runs it instead.
+- **`architecting` checks each design premise before the design is approved.** It lists what
+  the design assumes and settles each premise in order: every code path that writes the
+  data, then a read-only query on the local database, then an explicit question to the user.
+  A count of 0 rows supports a premise but never proves it. It stays on the local
+  environment and records in the design how each premise was settled.
+
 ## v5.4.0
 
 - **`manage-backlog` tracks tasks in a local task folder when a project has no tracker.** Each
