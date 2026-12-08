@@ -46,6 +46,17 @@ the break pass runs last, on the final code. Rules:
   diff, and states the decision and its reason in one line. A slowdown this
   change caused goes back to phase 4 like any bug; an older one goes to the
   human as a follow-up and does not block the gate.
+- Phases 6 and 7 each run in a new session that this session starts
+  itself, in both run modes. Where a new session cannot start without
+  waiting on the human, use a fresh-context subagent. Give it a blind brief:
+  the requirement source, the diff location, how to run the change, and the
+  governing rules, quoted. Never pass the build's reasoning, test evidence
+  or hand-over notes. A reviewer that saw them inherits the build's blind
+  spots. The new session tests the running change itself, reports its
+  findings to this session and edits nothing. Phase 7's session also reruns
+  the regression suite on the final code. This session verifies each
+  finding and fixes what the change broke. After a Critical or High fix, it
+  starts a new session of the same phase on the result.
 - Product and behavior questions collected during the build reach the human
   as one batch before the human test in phase 8.
 - If a phase's owning skill is not installed, say so and proceed with best
