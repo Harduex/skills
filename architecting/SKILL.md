@@ -39,6 +39,18 @@ Mandate these layers in system-level designs:
 2. **Forcing functions** — design types so invalid states are unrepresentable
 3. **Defense in depth** — multiple independent layers of error mitigation, no silent failures
 
+## Premise check — before the design is approved
+
+For system-level and feature-level designs, list every premise the design rests on. Examples: a value can or cannot occur, a table holds certain rows, a component behaves a certain way. Settle each premise in this order, and stop at the first step that settles it:
+
+1. **Code.** Read every path that writes the data, in every repository that writes it, and the schema constraints. The code shows what can happen.
+2. **Local data.** Run a read-only query on the local development database. Rows show only what local use produced: a count of 0 supports a premise but never proves it.
+3. **The user.** Ask about premises on meaning or intent, and about premises the code and local data cannot settle. Ask each one as an explicit question.
+
+Stay on the local environment. Query a shared or production environment only when the user asks. Record in the design how each premise was settled: the file and line, the query and its result, or the user's answer. Never build on an unchecked premise.
+
+Example: a design adds a guard for "two records share one stored file". A local count of 0 shared files does not show that sharing is impossible. Only the write paths show that.
+
 ## Plan drift
 
 A plan is a hypothesis about the codebase. When the code contradicts a plan step — a helper the plan assumed doesn't exist, a sibling does it differently, the schema differs — stop, state the contradiction, and revise the plan (or ask) rather than forcing the step through. Never implement a plan step you can see is wrong just because it's written down.
