@@ -21,7 +21,7 @@ Scaffold checklist:
 
 ### Phase 1 — Detect what exists
 
-Look for `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`, and a skills-manager config (e.g. `agents.toml`). Anything present → retrofit mode: audit it, fill gaps only, never overwrite hand-written content. Nothing present → greenfield mode.
+Look for `AGENTS.md`, `CLAUDE.md`, `.agents/skills/`, `.claude/skills/`, and a skills-manager config (e.g. `agents.toml`). Anything present → retrofit mode: audit it, fill gaps only, never overwrite hand-written content. Nothing present → greenfield mode. In greenfield mode with little or no code yet, ask whether a reference project should set the conventions. If so, extract them first with your set's convention-extraction skill, if one exists, and treat that sheet as the source Phase 5 cites until the code exists.
 
 ### Phase 2 — Map the stack to skill domains
 

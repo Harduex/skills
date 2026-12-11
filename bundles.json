@@ -13,6 +13,7 @@
         "write-a-skill",
         "system-harness-graph",
         "auditing-agent-infra",
+        "extract-project-conventions",
         "scaffold-project-harness",
         "set-output-style",
         "update-skills"
