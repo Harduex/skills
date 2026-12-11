@@ -1,5 +1,22 @@
 # Changelog
 
+## v5.8.0
+
+- **`scaffold-project-harness` sets up how work flows, not only the coding rules.** The
+  AGENTS.md it writes now names the checks to run before work counts as done (in the mode
+  CI runs them, if any), the delivery steps after the build (verify, review, test, hand
+  over), which service or repo owns new work, the generated files and their regenerate
+  commands, and each docs folder's lifecycle. It checks the guards (formatter, linter, type
+  checker, format-on-save) and proposes any that are missing; CI is optional, and where a
+  project has it, the skill checks that it runs the same checks and blocks the merge. It
+  wires the MCP servers that tool-driving skills need, adds a code-host row to the domain
+  table, and ends with a live trial in a new session. Skills default to living in the
+  repo, committed, with no manager; a shared skills repo is proposed only when several
+  repos already share skills. The skill stays independent of any lifecycle framework:
+  delivery steps name a skill only if the set has one. A blind dry run on a real service
+  compared the old and new skill, and a re-test settled the spots the testers found
+  unclear.
+
 ## v5.7.0
 
 - **New `extract-project-conventions` skill.** It turns an existing project into a compact
