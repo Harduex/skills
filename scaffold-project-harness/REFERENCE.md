@@ -1,10 +1,13 @@
 # Scaffold Project Harness — Templates
 
+Contents: [AGENTS.md skeleton](#agentsmd-skeleton) · [Per-skill content checklists](#per-skill-content-checklists)
+
 ## AGENTS.md skeleton
 
 ```md
 <one-paragraph orientation: what the agent's role is in this repo, e.g. overseer
-that delegates to subagents and keeps its context clean>
+that delegates to subagents and keeps its context clean. Ask the user; TODO(owner)
+if unanswered>
 
 # Non-negotiables (checklist — applies to every task and sub-step)
 
@@ -15,11 +18,31 @@ that delegates to subagents and keeps its context clean>
 - Plan-vs-code conflict → the code wins: stop, state the discrepancy, re-derive.
 - Before claiming done/fixed: exercise the changed behavior and show the evidence.
   Green typecheck/lint is not verification.
+- Delegating? Name the skills to load in the subagent's brief, then check its
+  diff against them yourself.
 
 # Skill routing
 
 UI → ui-design-system; general code → coding-standards; <data layer> → <skill>;
 schema/migrations → <skill>; tests → <skill>; live browser → <skill>.
+
+# Checks before done
+
+- Fast gate: <exact format, lint and typecheck commands, in check mode (the mode
+  CI runs, if any), e.g. `--check`>. Agents don't format on save, so the format
+  check is part of it.
+- Slow suites: <e2e / browser / integration commands>. Run the affected ones
+  before hand-over.
+
+# Delivery steps (after the build, in order)
+
+1. Verify: run the fast gate, exercise the change, show the evidence.
+2. Review: <a code-review skill, if the set has one> on the branch diff; fix
+   what it finds.
+3. Test: <a break-testing or exploratory-testing skill, if the set has one> on
+   the running app.
+4. Hand over: stop and ask the user to test. <what needs their yes: push,
+   merge, posting>  (TODO(owner))
 
 # Pinned dependencies (DO NOT upgrade without approval)
 
@@ -29,6 +52,15 @@ schema/migrations → <skill>; tests → <skill>; live browser → <skill>.
 
 - <hard-won gotchas that cost hours when violated>  (TODO(owner))
 
+# Architecture boundaries (when the product spans several services or repos)
+
+- <which service or repo owns each kind of new work, e.g. "new endpoints go in
+  the API service, not the web app">
+
+# Generated files (never edit by hand)
+
+- <file or folder> ← `<regenerate command>`, run after <trigger>
+
 # Agent environment
 
 - <editor-less git flags, package-runner quirks, commit-message convention,
@@ -36,12 +68,14 @@ schema/migrations → <skill>; tests → <skill>; live browser → <skill>.
 
 # Repository docs
 
-- <map of docs/ subdirs: living guides vs point-in-time audits vs plan
-  templates — load on demand, never all at once>
+- <map of docs/ subdirs with each one's naming and lifecycle, e.g. living
+  guides kept current; audits frozen as point-in-time records; dated specs and
+  plans deleted or promoted to a decision record when the work closes — load
+  on demand, never all at once>
 ```
 
 If skills come from a shared repo via a manager, add: "To change a skill, edit
-it in <source repo> and reinstall — the installed copies under `.agents/skills/`
+it in <source repo>, push, and reinstall — the installed copies under `.agents/skills/`
 and `.claude/skills/` are overwritten on every install."
 
 ## Per-skill content checklists
@@ -51,7 +85,7 @@ and `.claude/skills/` are overwritten on every install."
 - Pre-code gate: the reuse-search commands (where utils/helpers live), the
   sibling-mirroring rule, plan-vs-code precedence.
 - Language/style rules the repo actually enforces (read lint/compiler config).
-- Comment policy (rationale-only, never narrate the diff).
+- The comment policy the repo follows (e.g. rationale-only, never narrate the diff).
 - Verification commands: exact typecheck, lint, and test invocations.
 - Routing pointers to the other domain skills (this skill doubles as the hub).
 
@@ -106,6 +140,13 @@ and `.claude/skills/` are overwritten on every install."
 - Environments and what deploys where; the promotion path.
 - CI/CD pipeline quirks: what blocks a merge, what runs when, known flakes.
 - Release process and feature-flag workflow (how to gate a new feature).
+
+### code-host skill (named after the host CLI)
+
+- Opening a PR/MR: title and description conventions, templates, labels.
+- Reading CI status and job logs through the CLI.
+- What an agent may post under a human's account, the disclosure it carries,
+  and which actions stay human-only (approve, merge).
 
 ### observability
 
