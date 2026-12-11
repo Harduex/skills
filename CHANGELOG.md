@@ -1,5 +1,22 @@
 # Changelog
 
+## v5.6.0
+
+- **`write-a-ticket` writes in plain sentences.** A new "Write it plainly" section asks for
+  short, complete sentences with one fact each, names the reader recognises, and the real
+  case (a measured number, the exact message), with one before/after example.
+- **Three style rules from the corrections a user made to filed tickets.** A summary names
+  the main outcome, with no list after a colon and no tail of smaller items. A ticket says
+  what is true, not how it came about: it leaves out who asked, which chat or review raised
+  it, and where a recording was made, but keeps one line for the test that found a defect
+  or the work it waits on. Every named reference is a link; without one, the ticket keeps
+  the name and the agent asks for the link before filing. A blind replay of real tickets
+  against their published versions picked the new skill over the old one.
+- **`address-comments` pushes review fixes as fixups.** Each fix becomes a fixup of the
+  commit it corrects, with a body that says what changed and why. The fixups stay
+  unsquashed while the review is open, so pushing them needs no force-push, and are folded
+  in once every thread is resolved. A fix that adds new behaviour gets a regular commit.
+
 ## v5.5.0
 
 - **`using-evolving-harness` runs review and break-testing in new sessions with a blind
