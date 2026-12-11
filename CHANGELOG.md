@@ -1,5 +1,20 @@
 # Changelog
 
+## v5.7.0
+
+- **New `extract-project-conventions` skill.** It turns an existing project into a compact
+  rule sheet that an agent can follow in a new project. It reads three sources (enforced
+  config, stated intent, and counts over the code), keeps a pattern only when it leads its
+  alternative by roughly two to one, and tags rules the project only partly follows as
+  aspirational. A coverage map reaches past style into delivery, configuration, security,
+  data, observability and philosophy, and three questions surface what a new agent would
+  get wrong. The sheet fits its destination: markdown or plain text, and any size limit,
+  met by merging duplicates rather than dropping rules. A cold run on a real repository
+  and a re-test shaped the wording.
+- **`scaffold-project-harness` can start from a reference project.** In greenfield mode it
+  asks whether a reference project should set the conventions and, if so, seeds the
+  harness from the extracted sheet.
+
 ## v5.6.0
 
 - **`write-a-ticket` writes in plain sentences.** A new "Write it plainly" section asks for
