@@ -1,5 +1,17 @@
 # Changelog
 
+## v5.9.0
+
+- **Lint and format rules port across stacks.** `extract-project-conventions` writes each
+  tool rule as its intent first and the source setting after it ("Keep lines to 100
+  characters (Prettier `printWidth: 100`)"), so the rule carries to any stack and stays
+  exact on the same one. When a guard is missing, `scaffold-project-harness` proposes a
+  fix: on the same stack it copies the reference project's formatter, linter and editor
+  configs; on a different stack it maps each rule to the new tools' settings and tells the
+  user which rules have no match. Nothing is added before the user agrees. A fresh agent
+  ported a TypeScript reference project's rules to TypeScript and to Python with the new
+  wording, and the gaps it found were fixed.
+
 ## v5.8.0
 
 - **`scaffold-project-harness` sets up how work flows, not only the coding rules.** The
