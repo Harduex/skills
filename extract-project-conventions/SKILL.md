@@ -68,6 +68,7 @@ Finally, list what the source lacks that a new project should have from day one 
 ## 3 · Write the sheet
 
 - One imperative line per rule, with a tiny inline example where it removes doubt (`use<Component>Styles`, `ms('10m')`).
+- Write a tool rule as its intent first and the source setting after it: "Keep lines to 100 characters (Prettier `printWidth: 100`)". The intent carries to any stack; the setting keeps it exact for the same stack.
 - Order: philosophy, then code shape, then delivery, then "Improve on the source".
 - Tag `(stack)` on sections tied to the source's framework or vendors, and `[aspirational]` on rules the source only partly follows. Explain both tags in one line at the top.
 - Generalize project nouns. A domain entity becomes its role, and product, employer and team names disappear. Keep public tool names, and keep file and folder names that express a layout rule (`app/lib`).
