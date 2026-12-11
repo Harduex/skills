@@ -85,8 +85,8 @@ gh pr comment <n> --body-file /path/to/reply.md
 
 - **Verify after posting:** re-fetch the thread and confirm the note landed *threaded in the right discussion* (not a stray top-level comment) **and that the stored body is correct** — a mis-passed body field returns `200` with garbage (e.g. a literal `@path`) as the note text. Never trust the POST exit code alone.
 - A ` ```suggestion ` block's header offsets a line *range* relative to the anchor (e.g. GitLab's `suggestion:-1+0`) — read the full range.
-- One commit per addressed comment/concern, ordered to match the report IDs, so each reply can cite its SHA. The repo's message convention applies (ticket prefix etc.).
+- One fixup per addressed comment or concern, ordered to match the report IDs, so each reply can cite its SHA. `git commit --fixup=<sha> -m "<body>"` writes the `fixup! <target subject>` subject that autosquash needs and puts the text under it as the body. A regular commit follows the repo's message convention (ticket prefix etc.).
 - Splitting one file across two comments: stage per hunk (`git add -p`); for entangled hunks, temporarily revert one fix, commit the other, re-apply.
-- Branch close: fold review-fix commits into originating commits (fixup + `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <base>`); plain `rebase --autosquash` without `-i` does nothing. Verify the tree is byte-identical afterwards.
+- Once every thread is resolved, fold the fixups into their targets with `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <base>`. Plain `rebase --autosquash` without `-i` does nothing. Verify the tree is byte-identical afterwards.
 - A force-push after rebase marks anchored threads "outdated" on both forges — warn the user before they approve it.
 - Leave thread resolution to humans; end with a per-ID disposition table (fixed @ SHA / replied / awaiting decision) and what remains gated (push, posts).

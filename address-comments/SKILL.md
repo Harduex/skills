@@ -43,7 +43,7 @@ Report **item by item: quote the original comment verbatim, then your verdict, e
 ## Phase 5 — Fix
 
 - Invoke the relevant domain skills before editing; search for existing helpers before writing new ones; fix in the file the comment anchors to unless there's a stated reason not to.
-- One commit per comment/concern (so replies can cite SHAs), following the repo's commit-message convention. At branch close, fold review-fix commits into their originating commits via your set's fixup-distribution capability if the branch convention is linear history.
+- Commit each comment or concern as a fixup of the commit it corrects (`git commit --fixup=<sha>`), so replies can cite its SHA. Give it a body that says what the fix changes and why. A fix that adds new behavior, rather than correcting a commit on the branch, gets a regular commit. Keep the fixups unsquashed while the review is open, so pushing them needs no force-push. Once every thread is resolved, fold them in before merge with your set's fixup-distribution capability. The human runs the force-push. The squash drops each fixup's message, so first move anything the final commit must keep into its target's message. If the branch convention is not linear history, use plain commits instead.
 - Verify by exercising the changed behavior (run the affected tests, drive the flow) — green typecheck/lint is not verification, and note that a root tsconfig often excludes test directories, so a clean `tsc` on test files may have checked nothing.
 
 ## Phase 6 — Reply and hand back
@@ -51,7 +51,7 @@ Report **item by item: quote the original comment verbatim, then your verdict, e
 - Draft a reply for every thread the user asked to answer: fixed → what changed + commit SHA; not fixed → why; question → the answer. Triage: banners, LGTMs, and already-conceded threads need no reply.
 - Show all drafts and **post only after explicit approval — approval to fix is not approval to post.** If replies cite commit SHAs, the push (also approval-gated) must happen first so the SHAs resolve.
 - Reply conventions: user-voice threads start with the model name (`<Model>: …`) so authorship is visible; bot threads must *start* with the bot's @-mention (e.g. `@GitLabDuo`) or the bot never sees the reply. Per-forge mechanics and post-verification: [REFERENCE.md](REFERENCE.md).
-- **Never mark threads resolved** — that's the reviewer's/author's call. Hand back with threads open, push pending, and a per-ID summary of dispositions.
+- **Never mark threads resolved** — that's the reviewer's/author's call. Hand back with threads open, push pending, and a per-ID summary of dispositions. Remind the user that pushed fixups still need folding in before merge.
 - No hacky workarounds anywhere in this flow: a `403`/insufficient-scope means the token lacks write scope — tell the user; burst rate-limits mean prefer native CLI subcommands over raw API loops.
 
 ## Pasted comments
