@@ -1,5 +1,23 @@
 # Changelog
 
+## v5.10.0
+
+- **New skill: `capture-before-after`.** It captures the same items from two versions of a
+  project (a branch and its base, two commits, two builds) under identical conditions and
+  renders one offline page to review them. Every item switches between side by side and an
+  A/B flip in place, and audio and video keep their playback position when flipped. Quick
+  mode covers a fix in a few items; full mode maps every changed file to the items that
+  show it and lists what was not reached. Items can be images, audio, video or text, so it
+  fits any output a project produces, not only web pages. Its one rule: prove which
+  version each side served before every capture, and wait only on content both versions
+  render. Three scripts map the changed files, measure what changed (pixels, zoom crops,
+  text lines, audio levels) and render the page. `filming-verification`,
+  `verify-before-done` and `code-review` now offer a before/after page when a change is
+  about how things look or sound. Without the skill, fresh agents made a page that broke
+  when moved, offered no A/B view, and guessed an audio change instead of measuring it;
+  with it, two fresh agents produced correct pages for a web fix and an audio change, and
+  the gaps they reported were fixed.
+
 ## v5.9.0
 
 - **Lint and format rules port across stacks.** `extract-project-conventions` writes each
