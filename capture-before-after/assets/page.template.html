@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Before / after</title>
+<style>
+  :root { --bg: #ededed; --card: #fff; --ink: #1c1c1c; --soft: #525252; --line: #dbdbdb; --before: #c0392b; --after: #1e7e34; --link: #0870a8; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 0; padding: 28px 32px 80px; background: var(--bg); color: var(--ink); }
+  h1 { font-size: 21px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  h3 { font-size: 15px; margin: 0 0 4px; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .sub { color: var(--soft); margin: 0 0 16px; max-width: 1100px; }
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1px solid #bdbdbd; border-radius: 6px; overflow: hidden; background: #fff; }
+  .seg button { font: inherit; font-size: 12px; border: 0; background: none; padding: 3px 10px; cursor: pointer; color: var(--soft); }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .keys { font-size: 12px; color: var(--soft); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0 20px; }
+  .panel { background: var(--card); border-radius: 8px; padding: 16px 20px; }
+  .panel ul, .panel ol { margin: 6px 0 0; padding-left: 20px; }
+  .n { color: var(--soft); font-size: 12px; }
+  section.area > h2 { font-size: 18px; margin: 28px 0 10px; }
+  .item, .odd { background: var(--card); border-radius: 8px; padding: 14px 18px; margin-bottom: 14px; outline: none; }
+  .item:focus-visible, .item.focus { box-shadow: 0 0 0 2px var(--link); }
+  .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .head .seg { margin-left: auto; }
+  .tag { display: inline-block; background: var(--ink); color: #fff; border-radius: 4px; padding: 0 6px; font-size: 12px; }
+  .chip { font-size: 12px; color: #6b6b6b; }
+  .chip.same { color: var(--after); }
+  .cap { margin: 2px 0 10px; color: #3b3b3b; max-width: 1100px; }
+  .where { font-size: 12px; color: #6b6b6b; margin: 0 0 8px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .pair.ab { grid-template-columns: minmax(0, 1fr); max-width: 1100px; }
+  .pair.narrow { grid-template-columns: repeat(2, minmax(0, 360px)); }
+  .pair.narrow.ab { grid-template-columns: minmax(0, 360px); }
+  figure { margin: 0; min-width: 0; }
+  figcaption { font-weight: 600; font-size: 12px; margin-bottom: 4px; }
+  .before { color: var(--before); }
+  .after { color: var(--after); }
+  .media img, .media video { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 4px; }
+  .ab .media img, .ab .media video { cursor: pointer; }
+  .sbs .media img { cursor: zoom-in; }
+  .media audio { width: 100%; }
+  pre.text { margin: 0; padding: 8px 10px; background: #fafafa; border: 1px solid var(--line); border-radius: 4px; font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 520px; overflow: auto; }
+  pre.text .del { background: #fde2df; }
+  pre.text .ins { background: #dcf3e1; }
+  .zooms { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .zooms .pair { gap: 6px; }
+  .zooms img { image-rendering: pixelated; }
+  .ablabel { font-size: 12px; margin-bottom: 4px; font-weight: 600; }
+  .ablabel .n { font-weight: 400; }
+  table.cov { border-collapse: collapse; width: 100%; }
+  table.cov td, table.cov th { border-top: 1px solid #e3e3e3; padding: 7px 9px; vertical-align: top; text-align: left; }
+  details { margin: 3px 0; }
+  .files { font: 12px/1.6 ui-monospace, monospace; color: #3b3b3b; }
+  #lb { position: fixed; inset: 0; background: rgba(20, 20, 20, .93); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 9; }
+  #lb.open { display: flex; }
+  #lb img { max-width: 96vw; max-height: 86vh; cursor: pointer; }
+  #lb .lbbar { color: #fff; margin-bottom: 10px; font-size: 14px; }
+  #lb .lbbar b.before { color: #ff8a7a; }
+  #lb .lbbar b.after { color: #7be28f; }
+  .warn { background: #fff4d6; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="lb"><div class="lbbar"></div><img alt=""></div>
+<script id="payload" type="application/json">/*__PAYLOAD__*/</script>
+<script>
+(() => {
+  const P = JSON.parse(document.getElementById('payload').textContent);
+  const app = document.getElementById('app');
+  const el = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === 'class') e.className = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(String(k)));
+    return e;
+  };
+  const LABEL = { before: P.before_label || 'Before', after: P.after_label || 'After' };
+  const items = [];
+  let defaultMode = P.default_view === 'ab' ? 'ab' : 'sbs';
+
+  const seg = (options, current, onPick) => {
+    const s = el('div', { class: 'seg' });
+    for (const [value, text] of options) {
+      const b = el('button', { type: 'button', class: value === current ? 'on' : '' }, text);
+      b.addEventListener('click', ev => { ev.stopPropagation(); for (const x of s.children) x.classList.toggle('on', x === b); onPick(value); });
+      s.append(b);
+    }
+    return s;
+  };
+
+  const textLines = (lines, side) => {
+    const pre = el('pre', { class: 'text' });
+    for (const [mark, line] of lines) {
+      const cls = mark === '-' && side === 'before' ? 'del' : mark === '+' && side === 'after' ? 'ins' : null;
+      pre.append(el('span', { class: cls }, line + '\n'));
+    }
+    return pre;
+  };
+
+  const mediaFor = (type, src, side, scale) => {
+    if (type === 'image') {
+      const img = el('img', { src, alt: side, loading: 'lazy' });
+      if (scale) img.addEventListener('load', () => { img.style.width = img.naturalWidth * scale + 'px'; });
+      return img;
+    }
+    if (type === 'video') return el('video', { src, controls: true, muted: true, loop: true, preload: 'metadata' });
+    if (type === 'audio') return el('audio', { src, controls: true, preload: 'metadata' });
+    return textLines(src, side);
+  };
+
+  // One before/after unit: renders side by side or A/B (one slot that swaps in place).
+  const makePair = (unit, narrow, compact) => {
+    const box = el('div');
+    const st = { mode: defaultMode, side: 'after', unit, box, narrow };
+    st.render = () => {
+      box.textContent = '';
+      const wrap = el('div', { class: `pair ${st.mode}${narrow ? ' narrow' : ''}` });
+      if (st.mode === 'sbs') {
+        for (const side of ['before', 'after']) {
+          const m = mediaFor(unit.type, unit[side], side, unit.scale);
+          if (unit.type === 'image') m.addEventListener('click', () => openLightbox(st, side));
+          wrap.append(el('figure', {}, el('figcaption', { class: side }, LABEL[side]), el('div', { class: 'media' }, m)));
+        }
+      } else {
+        const both = {};
+        const fig = el('figure');
+        const label = el('div', { class: 'ablabel' });
+        const slot = el('div', { class: 'media' });
+        for (const side of ['before', 'after']) {
+          both[side] = mediaFor(unit.type, unit[side], side, unit.scale);
+          if (unit.type === 'image' || unit.type === 'video') both[side].addEventListener('click', ev => { ev.preventDefault(); st.flip(); });
+        }
+        const show = () => {
+          label.className = 'ablabel ' + st.side;
+          label.textContent = LABEL[st.side];
+          if (!compact) label.append(el('span', { class: 'n' }, ' · click or press Space to flip'));
+          slot.textContent = '';
+          slot.append(both[st.side]);
+        };
+        st.flip = () => {
+          const from = both[st.side];
+          const to = both[st.side === 'before' ? 'after' : 'before'];
+          if (unit.type === 'audio' || unit.type === 'video') {
+            const playing = !from.paused;
+            try { to.currentTime = from.currentTime; } catch (_) {}
+            from.pause();
+            st.side = st.side === 'before' ? 'after' : 'before';
+            show();
+            if (playing) to.play().catch(() => {});
+          } else {
+            st.side = st.side === 'before' ? 'after' : 'before';
+            show();
+          }
+          for (const z of st.children || []) if (z.mode === 'ab' && z.side !== st.side) z.flip();
+        };
+        show();
+        fig.append(label, slot);
+        wrap.append(fig);
+      }
+      box.append(wrap);
+    };
+    st.setMode = m => { st.mode = m; st.render(); for (const z of st.children || []) z.setMode(m); };
+    st.render();
+    return st;
+  };
+
+  const metricText = m => {
+    if (!m) return null;
+    if (m.same) return ['No visible change', 'same'];
+    if (m.changed != null) return [`${(m.changed * 100).toFixed(1)}% of pixels changed`, ''];
+    if (m.added != null) return [`+${m.added} −${m.removed} lines`, ''];
+    if (m.duration_s) {
+      const d = m.duration_s, p = m.peak_dbfs, r = m.rms_dbfs;
+      return [`length ${d[0].toFixed(2)}→${d[1].toFixed(2)} s · peak ${p[0].toFixed(1)}→${p[1].toFixed(1)} dBFS · RMS ${r[0].toFixed(1)}→${r[1].toFixed(1)} dBFS`, ''];
+    }
+    if (m.note) return [m.note, ''];
+    return null;
+  };
+
+  const renderItem = it => {
+    const card = el('article', { class: 'item', id: it.id, tabindex: '0' });
+    const main = makePair(it, it.narrow);
+    // Zoom crops are small, so they show at twice their size.
+    main.children = (it.zooms || []).map(z => makePair({ type: 'image', before: z.before, after: z.after, scale: 2 }, false, true));
+    const mt = metricText(it.metrics);
+    const toggle = seg([['sbs', 'Side by side'], ['ab', 'A/B']], main.mode, m => main.setMode(m));
+    card.append(el('div', { class: 'head' }, el('span', { class: 'tag' }, it.id), el('h3', {}, it.title || ''), mt && el('span', { class: 'chip ' + mt[1] }, mt[0]), toggle));
+    if (it.caption) card.append(el('p', { class: 'cap' }, it.caption));
+    card.append(main.box);
+    if (main.children.length) card.append(el('div', { class: 'zooms' }, main.children.map(z => z.box)));
+    card.addEventListener('focusin', () => setFocus(entry));
+    card.addEventListener('mousedown', () => setFocus(entry));
+    const entry = { it, card, main, toggle };
+    items.push(entry);
+    return card;
+  };
+
+  // Header
+  app.append(el('h1', {}, P.title || 'Before / after'));
+  if (P.subtitle) app.append(el('p', { class: 'sub' }, P.subtitle));
+  for (const w of P.warnings || []) app.append(el('div', { class: 'warn' }, w));
+  const globalSeg = seg([['sbs', 'Side by side'], ['ab', 'A/B']], defaultMode, m => {
+    defaultMode = m;
+    for (const e of items) { e.main.setMode(m); for (const b of e.toggle.children) b.classList.toggle('on', b.textContent === (m === 'ab' ? 'A/B' : 'Side by side')); }
+  });
+  app.append(el('div', { class: 'bar' }, el('span', { class: 'n' }, 'All items:'), globalSeg,
+    el('span', { class: 'keys' }, 'Space flips the selected item in A/B · ↑/↓ or j/k move between items · click an image (side by side) to open it full size')));
+
+  const areas = P.areas && P.areas.length ? P.areas : [{ id: '', title: '' }];
+  const byArea = id => P.items.filter(it => (it.area || '') === id || (!areas.some(a => a.id === it.area) && id === areas[0].id));
+  const toc = el('ol');
+  for (const a of areas) if (a.title) toc.append(el('li', {}, el('a', { href: '#area-' + a.id }, a.title), ' ', el('span', { class: 'n' }, byArea(a.id).length)));
+  const oddList = el('ul');
+  for (const o of P.odd || []) oddList.append(el('li', {}, el('a', { href: '#' + o.id }, el('b', {}, o.id), ' ', o.title)));
+  if (toc.children.length || oddList.children.length) {
+    app.append(el('div', { class: 'cols' },
+      toc.children.length ? el('div', { class: 'panel' }, el('h2', {}, 'Areas'), toc, P.coverage ? el('p', { class: 'n' }, el('a', { href: '#coverage' }, 'Coverage: what changed, where it shows, what was not reached')) : null) : el('div'),
+      oddList.children.length ? el('div', { class: 'panel' }, el('h2', {}, 'Looks odd'), oddList) : el('div')));
+  }
+
+  for (const o of P.odd || []) {
+    const sec = el('section', { class: 'odd', id: o.id }, el('h2', {}, el('span', { class: 'tag' }, o.id), ' ', o.title));
+    if (o.detail) sec.append(el('p', { class: 'cap' }, o.detail));
+    if (o.items && o.items.length) sec.append(el('p', { class: 'where' }, 'Seen in: ', o.items.flatMap((id, i) => [i ? ', ' : '', el('a', { href: '#' + id }, id)])));
+    for (const ev of o.evidence || []) {
+      const p = makePair(ev, ev.narrow);
+      sec.append(el('div', { class: 'head' }, el('span', { class: 'n' }, ev.label || ''), seg([['sbs', 'Side by side'], ['ab', 'A/B']], p.mode, m => p.setMode(m))), p.box);
+    }
+    app.append(sec);
+  }
+
+  for (const a of areas) {
+    const list = byArea(a.id);
+    if (!list.length) continue;
+    const sec = el('section', { class: 'area', id: 'area-' + a.id });
+    if (a.title) sec.append(el('h2', {}, a.title));
+    for (const it of list) sec.append(renderItem(it));
+    app.append(sec);
+  }
+
+  const C = P.coverage;
+  if (C) {
+    const sec = el('section', { class: 'panel', id: 'coverage' }, el('h2', {}, 'Coverage'));
+    if (C.method) sec.append(el('p', { class: 'cap' }, C.method));
+    if (C.groups && C.groups.length) {
+      const t = el('table', { class: 'cov' }, el('tr', {}, el('th', {}, 'What changed'), el('th', {}, 'Shown in'), el('th', {}, 'Not reached, or note')));
+      for (const g of C.groups) t.append(el('tr', {}, el('td', {}, el('b', {}, g.name), el('br'), el('span', { class: 'n' }, `${(g.files || []).length} file${(g.files || []).length === 1 ? '' : 's'}`)), el('td', {}, g.shown_in || ''), el('td', {}, g.note || '')));
+      sec.append(t);
+      for (const g of C.groups) if ((g.files || []).length) sec.append(el('details', {}, el('summary', {}, `${g.name} (${g.files.length})`), el('ul', { class: 'files' }, g.files.map(f => el('li', {}, f)))));
+    }
+    if (C.not_reached && C.not_reached.length) sec.append(el('h3', {}, 'Not reached'), el('ul', {}, C.not_reached.map(x => el('li', {}, x))));
+    if (C.dropped && C.dropped.length) sec.append(el('h3', {}, 'Captured but left out'), el('ul', {}, C.dropped.map(d => el('li', {}, el('b', {}, d.id), ' ', d.why))));
+    app.append(sec);
+  }
+
+  // Focus and keys
+  let focused = null;
+  function setFocus(e) {
+    if (focused) focused.card.classList.remove('focus');
+    focused = e;
+    if (e) e.card.classList.add('focus');
+  }
+  const lb = document.getElementById('lb'), lbImg = lb.querySelector('img'), lbBar = lb.querySelector('.lbbar');
+  const imageItems = () => items.filter(e => e.it.type === 'image');
+  let lbState = null;
+  function openLightbox(st, side) { lbState = { st, side }; showLightbox(); lb.classList.add('open'); }
+  function showLightbox() {
+    const { st, side } = lbState;
+    lbImg.src = st.unit[side];
+    const id = (items.find(e => e.main === st) || {}).it;
+    lbBar.innerHTML = '';
+    lbBar.append(el('b', {}, id ? id.id : ''), '  ', el('b', { class: side }, LABEL[side]), '   Space: flip · ←/→: next · Esc: close');
+  }
+  lbImg.addEventListener('click', () => { lbState.side = lbState.side === 'before' ? 'after' : 'before'; showLightbox(); });
+  lb.addEventListener('click', ev => { if (ev.target === lb) lb.classList.remove('open'); });
+  document.addEventListener('keydown', ev => {
+    if (lb.classList.contains('open')) {
+      if (ev.key === 'Escape') lb.classList.remove('open');
+      else if (ev.key === ' ') { ev.preventDefault(); lbState.side = lbState.side === 'before' ? 'after' : 'before'; showLightbox(); }
+      else if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+        const list = imageItems();
+        const i = list.findIndex(e => e.main === lbState.st);
+        const next = list[Math.max(0, Math.min(list.length - 1, i + (ev.key === 'ArrowRight' ? 1 : -1)))];
+        if (next) { lbState.st = next.main; showLightbox(); }
+      }
+      return;
+    }
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes((ev.target.tagName || ''))) return;
+    if (ev.key === ' ' && focused && focused.main.mode === 'ab') { ev.preventDefault(); focused.main.flip(); }
+    else if (['ArrowDown', 'j', 'ArrowUp', 'k'].includes(ev.key) && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+      const i = focused ? items.indexOf(focused) : -1;
+      const next = items[Math.max(0, Math.min(items.length - 1, i + (ev.key === 'ArrowDown' || ev.key === 'j' ? 1 : -1)))];
+      if (next) { ev.preventDefault(); setFocus(next); next.card.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    }
+  });
+  document.title = P.title || 'Before / after';
+})();
+</script>
+</body>
+</html>

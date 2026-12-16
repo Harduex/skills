@@ -1,0 +1,6 @@
+Usage: notes [options]
+
+  -l, --list     list notes
+  -s, --save     save a note
+  -d, --delete   delete a note
+  -h, --help     show help

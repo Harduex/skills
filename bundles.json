@@ -38,6 +38,7 @@
         "code-review",
         "review-fix-loop",
         "filming-verification",
+        "capture-before-after",
         "verify-before-done",
         "break-testing",
         "performance-testing",

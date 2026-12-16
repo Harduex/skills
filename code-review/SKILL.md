@@ -191,7 +191,9 @@ producing it slows the review.
 If the change is user-visible and prose can't settle whether it behaves correctly, offer once
 to film the verification — your set's verification-filming workflow, if it has one; a film
 replaces a written report and its screenshots. Don't offer on backend, schema, or
-refactor-only diffs.
+refactor-only diffs. When the change alters how screens or outputs look and there is
+nothing to show in motion, offer a before/after page of the affected items instead, via
+your set's before/after comparison workflow if it has one.
 
 ### The report bar — only findings that will actually get fixed
 

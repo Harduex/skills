@@ -1,0 +1,15 @@
+{
+ "title": "notes CLI: --help before and after",
+ "subtitle": "Before: main at 1a2b3c4. After: fix-flags at 5d6e7f8. Same terminal width (80 columns), same locale.",
+ "before_label": "Before (main)",
+ "after_label": "After (fix-flags)",
+ "default_view": "sbs",
+ "areas": [{"id": "cli", "title": "Command line"}],
+ "items": [
+  {"id": "C01", "area": "cli", "title": "notes --help", "type": "text",
+   "before": "before/help.txt", "after": "after/help.txt",
+   "caption": "The --sav flag is renamed to --save, and a new --delete flag is listed."}
+ ],
+ "odd": [],
+ "coverage": {"method": "One command touched by the change; nothing else prints help.", "not_reached": [], "dropped": []}
+}

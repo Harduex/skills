@@ -16,6 +16,7 @@ It replaces the written test report — never produce both.
 |---|---|
 | Change is user-visible (UI, copy, a flow) **and** prose wouldn't settle it | **Offer** a film |
 | Human explicitly asks to see it / for a video | Film |
+| A change in how things look or sound, with no motion to show, or many screens or outputs changed at once | **Offer** a before/after page — your set's before/after comparison workflow, if it has one. It replaces a film and a screenshot gallery |
 | Backend, schema, refactor, test-only, or the diff speaks for itself | Chat prose. Don't mention filming |
 | Verification for the person you're talking to | **Chat prose with stable IDs** (`TC-3`, `F2`) they can reply to |
 | A reader who is *not* in the conversation (ticket, PM handoff) | Written artifact is justified |
