@@ -68,11 +68,11 @@ The manifest and the bundled page are a starting point. Shape the page around wh
 
 The renderer does not care how a file was made. Capture each output with whatever produces it in the project.
 
-- **Web pages and app screens.** Script each state once and replay the same script on both versions. Freeze motion (`noMotion()` in `assets/state-prelude.js`), hide toasts and dev overlays, and return the version marker from the script. Use the browser tool's device emulation for phone sizes, not a resized window. A headless browser works for pages that need no sign-in: `google-chrome --headless=new --window-size=1280,800 --screenshot=out.png URL`, and `--dump-dom URL | grep -c '<marker>'` checks which version it served.
+- **Web pages and app screens.** Script each state once and replay the same script on both versions. Freeze motion (`noMotion()` in `assets/state-prelude.js`), hide toasts and dev overlays, and return the version marker from the script. When you also film the flow, take each still as a screenshot of the same step at a device scale factor of 2. Never cut stills from the recording: screen recorders compress hard, and small text turns to blocks. Use the browser tool's device emulation for phone sizes, not a resized window. A headless browser works for pages that need no sign-in: `google-chrome --headless=new --window-size=1280,800 --screenshot=out.png URL`, and `--dump-dom URL | grep -c '<marker>'` checks which version it served.
 - **Native or desktop apps.** Use the platform's screenshot tool on a window of a fixed size, or the app's own test harness.
 - **Rendered images, charts, PDFs, documents.** Render both versions with the same input and settings. Turn each PDF page into an image item.
 - **Audio.** Render both versions with the same input, seed, sample rate and length. Save WAV, so `compare.py` can measure length, peak and RMS level. Never normalise the loudness: a level change may be the change. If the change targets something `compare.py` does not measure, such as pitch, tempo or attack, measure it with a short script and put the numbers in the caption.
-- **Video and animation.** Same input, length and frame rate. Add a few frames at the same timestamps as image items, so the still details can be compared and measured.
+- **Video and animation.** When the project's output is itself a video, use the same input, length and frame rate. Add a few frames at the same timestamps as image items, so the still details can be compared and measured.
 - **Command output, logs, generated code or reports.** Run both versions with the same environment (`COLUMNS`, `LANG`, `TZ`, `NO_COLOR`, the same input files) and save the output as text items.
 
 ## Pitfalls that fake a change
