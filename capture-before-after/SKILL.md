@@ -1,6 +1,6 @@
 ---
 name: capture-before-after
-description: Captures the same things from two versions of a project (a branch and its base, two commits, two builds) and renders one offline HTML page that shows each item's versions side by side, with a switch to one at a time. Use when asked to show a before/after of a fix or a change, compare a branch with main, review a redesign or every changed screen in a branch, make a visual diff or regression comparison, or when a review, verification or hand-over needs before/after evidence. Works for any output a project produces (screens, images, rendered audio, video, generated text or reports), not only web pages.
+description: Captures the same things from two versions of a project (a branch and its base, two commits, two builds) and renders one offline HTML page that shows each item's versions side by side, with a switch to one at a time. Use when asked to show a before/after of a fix or a change, compare a branch with main, review a redesign or every changed screen in a branch, make a visual diff or regression comparison, or when a review, verification or hand-over needs before/after evidence. Works for any output a project produces (screens, images, rendered audio, video, generated text or reports), not only web pages. Also use it on your own when you need to see how a change altered an output, for example to confirm a fix changed only what it should.
 ---
 
 # Capture Before After
@@ -27,6 +27,16 @@ This skill sets the workflow and the evidence rules, not the page. Add the versi
 5. **Write the manifest** next to the files, without captions yet ([REFERENCE.md](REFERENCE.md) has the format). Then run `scripts/compare.py manifest.json`: it marks identical pairs "No visible change", adds zoom crops of the changed spots, however small, and measures audio levels.
 6. **Caption only what you saw.** Look at every pair, and at its zoom crops, before writing its caption. Write a caption that names the visible difference in the user's words. Never describe a difference you only expect from the diff. For audio or anything else you cannot see, caption only the measured values, and say what was not measured. Put anything that looks wrong or inconsistent under "Looks odd", with a crop or a measurement as evidence.
 7. **Render and check.** Run `scripts/render-page.py manifest.json page.html`. Open the page in a browser: every item loads, the one-at-a-time switch works, and the counts match the manifest. If you can only take a headless screenshot of it, say that the switch was not exercised. Save the page where the project keeps reports that are not committed (ask if there is none), and give the user the path.
+
+## Checking a change for yourself
+
+When you run the comparison to see what your own change did, the measurements are the result, not the page:
+
+1. Run workflow steps 1 to 6. Include the outputs the change must leave alone.
+2. Read what `compare.py` wrote into the manifest. An item the change must leave alone passes only when it reads "same". A changed one is a regression: find its cause before you go on.
+3. Look at every pair that changed, and at its zoom crops, and confirm it shows the change you meant.
+4. Report the verdict with the measured values: the items that read "same" and the changed share of the others.
+5. Render the page only when a person will read it.
 
 ## Hand-offs
 

@@ -30,7 +30,7 @@ That is the form they actually engage with.
 
 - **A file only when it has a reader who is not in this conversation** — a ticket, a handoff — or when they asked for a file. Verification reports written for the person you're talking to get deleted; don't produce them by reflex.
 - **User-visible behavior that prose can't settle** → offer to film it, via your set's verification-filming workflow if it has one. A film replaces the written report and its screenshots; never both.
-- **A change in how something looks or sounds, where the difference is the point** → offer a before/after page, via your set's before/after comparison workflow if it has one. One artifact: a page or a film, never both.
+- **A change in how something looks or sounds, where the difference is the point** → offer a before/after page, via your set's before/after comparison workflow if it has one. One artifact: a page or a film, never both. To see such a change yourself while verifying, run that workflow's measurements without the page.
 - Keep any such artifact untracked unless asked, and if it vanishes mid-session assume the human removed it — say so in one line, don't recreate it, don't investigate your tooling.
 
 ## If you cannot verify
