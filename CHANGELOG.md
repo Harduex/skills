@@ -1,5 +1,12 @@
 # Changelog
 
+## v5.11.1
+
+- **`capture-before-after` takes stills as screenshots, not frames from a film.** A still cut
+  from a screen recording is too compressed to read small text, so a web flow that is also
+  filmed now takes each still as a screenshot of the same step at a device scale factor of
+  2. The video rule now says it is for a project whose output is itself a video.
+
 ## v5.11.0
 
 - **`capture-before-after` shows any number of versions, side by side by default.** An
