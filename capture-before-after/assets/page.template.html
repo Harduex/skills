@@ -32,16 +32,23 @@
   .chip.same { color: var(--after); }
   .cap { margin: 2px 0 10px; color: #3b3b3b; max-width: 1100px; }
   .where { font-size: 12px; color: #6b6b6b; margin: 0 0 8px; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
-  .pair.ab { grid-template-columns: minmax(0, 1fr); max-width: 1100px; }
-  .pair.narrow { grid-template-columns: repeat(2, minmax(0, 360px)); }
-  .pair.narrow.ab { grid-template-columns: minmax(0, 360px); }
+  .pair { display: grid; gap: 14px; align-items: start; }
+  .pair.flip { grid-template-columns: minmax(0, 1fr); max-width: 1100px; }
+  .pair.narrow.flip { grid-template-columns: minmax(0, 360px); }
+  .item, .odd, section.area, #coverage { scroll-margin-top: calc(var(--bar, 48px) + 8px); }
   figure { margin: 0; min-width: 0; }
   figcaption { font-weight: 600; font-size: 12px; margin-bottom: 4px; }
+  /* Side by side, every label sits in one shared first row and every image in the second, so
+     the images start level even when a long label wraps above a small crop. */
+  .pair.sbs { grid-auto-flow: column; grid-template-rows: auto auto; row-gap: 0; }
+  .pair.sbs > figure { display: contents; }
+  .pair.sbs > figure > .media { min-width: 0; }
+  /* A label wider than a small crop wraps instead of widening its column. */
+  .pair.sbs figcaption { width: 0; min-width: 100%; }
   .before { color: var(--before); }
   .after { color: var(--after); }
   .media img, .media video { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 4px; }
-  .ab .media img, .ab .media video { cursor: pointer; }
+  .flip .media img, .flip .media video { cursor: pointer; }
   .sbs .media img { cursor: zoom-in; }
   .media audio { width: 100%; }
   pre.text { margin: 0; padding: 8px 10px; background: #fafafa; border: 1px solid var(--line); border-radius: 4px; font: 12px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 520px; overflow: auto; }
@@ -62,6 +69,7 @@
   #lb .lbbar { color: #fff; margin-bottom: 10px; font-size: 14px; }
   #lb .lbbar b.before { color: #ff8a7a; }
   #lb .lbbar b.after { color: #7be28f; }
+  .evlabel { font-size: 12px; color: var(--soft); margin: 10px 0 4px; }
   .warn { background: #fff4d6; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; }
 </style>
 </head>
@@ -85,8 +93,15 @@
     return e;
   };
   const LABEL = { before: P.before_label || 'Before', after: P.after_label || 'After' };
+  const MODES = [['sbs', 'Side by side'], ['flip', 'One at a time']];
   const items = [];
-  let defaultMode = P.default_view === 'ab' ? 'ab' : 'sbs';
+  // Side by side is the default: it needs no explanation. "ab" is the older name of "flip".
+  let defaultMode = P.default_view === 'flip' || P.default_view === 'ab' ? 'flip' : 'sbs';
+
+  // Every comparison becomes a list of views: before/after is the two-view shorthand.
+  const viewsOf = unit => unit.views
+    ? unit.views.map(v => ({ label: v.label || '', src: v.src, tone: v.tone || '' }))
+    : [{ label: LABEL.before, src: unit.before, tone: 'before' }, { label: LABEL.after, src: unit.after, tone: 'after' }];
 
   const seg = (options, current, onPick) => {
     const s = el('div', { class: 'seg' });
@@ -98,74 +113,77 @@
     return s;
   };
 
-  const textLines = (lines, side) => {
+  const textLines = lines => {
     const pre = el('pre', { class: 'text' });
-    for (const [mark, line] of lines) {
-      const cls = mark === '-' && side === 'before' ? 'del' : mark === '+' && side === 'after' ? 'ins' : null;
-      pre.append(el('span', { class: cls }, line + '\n'));
-    }
+    for (const [mark, line] of lines) pre.append(el('span', { class: mark === '-' ? 'del' : mark === '+' ? 'ins' : null }, line + '\n'));
     return pre;
   };
 
-  const mediaFor = (type, src, side, scale) => {
+  const mediaFor = (type, src, label, scale) => {
     if (type === 'image') {
-      const img = el('img', { src, alt: side, loading: 'lazy' });
+      const img = el('img', { src, alt: label, loading: 'lazy' });
       if (scale) img.addEventListener('load', () => { img.style.width = img.naturalWidth * scale + 'px'; });
       return img;
     }
     if (type === 'video') return el('video', { src, controls: true, muted: true, loop: true, preload: 'metadata' });
     if (type === 'audio') return el('audio', { src, controls: true, preload: 'metadata' });
-    return textLines(src, side);
+    return textLines(src);
   };
 
-  // One before/after unit: renders side by side or A/B (one slot that swaps in place).
-  const makePair = (unit, narrow, compact) => {
+  // One comparison: all views side by side, or one at a time in a slot that switches in place.
+  const makeUnit = (unit, narrow, compact) => {
     const box = el('div');
-    const st = { mode: defaultMode, side: 'after', unit, box, narrow };
+    const views = viewsOf(unit);
+    // One at a time opens on the changed version: "after", or the second view "compare" names.
+    const st = { mode: defaultMode, index: unit.compare ? unit.compare[1] : Math.min(1, views.length - 1), unit, views, box, narrow };
     st.render = () => {
       box.textContent = '';
       const wrap = el('div', { class: `pair ${st.mode}${narrow ? ' narrow' : ''}` });
-      if (st.mode === 'sbs') {
-        for (const side of ['before', 'after']) {
-          const m = mediaFor(unit.type, unit[side], side, unit.scale);
-          if (unit.type === 'image') m.addEventListener('click', () => openLightbox(st, side));
-          wrap.append(el('figure', {}, el('figcaption', { class: side }, LABEL[side]), el('div', { class: 'media' }, m)));
-        }
+      if (st.mode === 'sbs' || views.length === 1) {
+        // Each column is as wide as its own image, up to an equal share of the row, so small
+        // crops sit next to each other instead of at the start of half-width columns.
+        wrap.style.gridTemplateColumns = `repeat(${views.length}, minmax(0, ${narrow ? '360px' : 'max-content'}))`;
+        views.forEach((v, i) => {
+          const m = mediaFor(unit.type, v.src, v.label, unit.scale);
+          if (unit.type === 'image') m.addEventListener('click', () => openLightbox(st, i));
+          wrap.append(el('figure', {}, el('figcaption', { class: v.tone }, v.label), el('div', { class: 'media' }, m)));
+        });
       } else {
-        const both = {};
-        const fig = el('figure');
+        const media = views.map(v => mediaFor(unit.type, v.src, v.label, unit.scale));
+        for (const m of media) if (unit.type === 'image' || unit.type === 'video') m.addEventListener('click', ev => { ev.preventDefault(); st.flip(); });
         const label = el('div', { class: 'ablabel' });
         const slot = el('div', { class: 'media' });
-        for (const side of ['before', 'after']) {
-          both[side] = mediaFor(unit.type, unit[side], side, unit.scale);
-          if (unit.type === 'image' || unit.type === 'video') both[side].addEventListener('click', ev => { ev.preventDefault(); st.flip(); });
-        }
         const show = () => {
-          label.className = 'ablabel ' + st.side;
-          label.textContent = LABEL[st.side];
-          if (!compact) label.append(el('span', { class: 'n' }, ' · click or press Space to flip'));
+          const v = views[st.index];
+          label.className = 'ablabel ' + v.tone;
+          label.textContent = v.label;
+          if (!compact) label.append(el('span', { class: 'n' }, ` · ${st.index + 1} of ${views.length} · click or press Space to switch`));
           slot.textContent = '';
-          slot.append(both[st.side]);
+          slot.append(media[st.index]);
         };
-        st.flip = () => {
-          const from = both[st.side];
-          const to = both[st.side === 'before' ? 'after' : 'before'];
+        st.goTo = next => {
+          const from = media[st.index];
           if (unit.type === 'audio' || unit.type === 'video') {
             const playing = !from.paused;
-            try { to.currentTime = from.currentTime; } catch (_) {}
+            try { media[next].currentTime = from.currentTime; } catch (_) {}
             from.pause();
-            st.side = st.side === 'before' ? 'after' : 'before';
+            st.index = next;
             show();
-            if (playing) to.play().catch(() => {});
+            if (playing) media[next].play().catch(() => {});
           } else {
-            st.side = st.side === 'before' ? 'after' : 'before';
+            st.index = next;
             show();
           }
-          for (const z of st.children || []) if (z.mode === 'ab' && z.side !== st.side) z.flip();
+          // Zoom crops hold only the two compared views: they follow the main slot by label and
+          // stay put while it shows a view they have no crop of.
+          for (const z of st.children || []) {
+            const match = z.views.findIndex(v => v.label === views[st.index].label);
+            if (z.mode === 'flip' && z.goTo && match >= 0) z.goTo(match);
+          }
         };
+        st.flip = () => st.goTo((st.index + 1) % views.length);
         show();
-        fig.append(label, slot);
-        wrap.append(fig);
+        wrap.append(el('figure', {}, label, slot));
       }
       box.append(wrap);
     };
@@ -177,7 +195,8 @@
   const metricText = m => {
     if (!m) return null;
     if (m.same) return ['No visible change', 'same'];
-    if (m.changed != null) return [`${(m.changed * 100).toFixed(1)}% of pixels changed`, ''];
+    // A recoloured icon can be a few dozen pixels: never round a real change down to 0.0%.
+    if (m.changed != null) return [m.changed < 0.001 ? 'Under 0.1% of pixels changed' : `${(m.changed * 100).toFixed(1)}% of pixels changed`, ''];
     if (m.added != null) return [`+${m.added} −${m.removed} lines`, ''];
     if (m.duration_s) {
       const d = m.duration_s, p = m.peak_dbfs, r = m.rms_dbfs;
@@ -189,11 +208,11 @@
 
   const renderItem = it => {
     const card = el('article', { class: 'item', id: it.id, tabindex: '0' });
-    const main = makePair(it, it.narrow);
+    const main = makeUnit(it, it.narrow);
     // Zoom crops are small, so they show at twice their size.
-    main.children = (it.zooms || []).map(z => makePair({ type: 'image', before: z.before, after: z.after, scale: 2 }, false, true));
+    main.children = (it.zooms || []).map(z => makeUnit({ ...z, type: 'image', scale: 2 }, false, true));
     const mt = metricText(it.metrics);
-    const toggle = seg([['sbs', 'Side by side'], ['ab', 'A/B']], main.mode, m => main.setMode(m));
+    const toggle = main.views.length > 1 ? seg(MODES, main.mode, m => main.setMode(m)) : null;
     card.append(el('div', { class: 'head' }, el('span', { class: 'tag' }, it.id), el('h3', {}, it.title || ''), mt && el('span', { class: 'chip ' + mt[1] }, mt[0]), toggle));
     if (it.caption) card.append(el('p', { class: 'cap' }, it.caption));
     card.append(main.box);
@@ -209,12 +228,20 @@
   app.append(el('h1', {}, P.title || 'Before / after'));
   if (P.subtitle) app.append(el('p', { class: 'sub' }, P.subtitle));
   for (const w of P.warnings || []) app.append(el('div', { class: 'warn' }, w));
-  const globalSeg = seg([['sbs', 'Side by side'], ['ab', 'A/B']], defaultMode, m => {
+  const globalSeg = seg(MODES, defaultMode, m => {
     defaultMode = m;
-    for (const e of items) { e.main.setMode(m); for (const b of e.toggle.children) b.classList.toggle('on', b.textContent === (m === 'ab' ? 'A/B' : 'Side by side')); }
+    for (const e of items) {
+      e.main.setMode(m);
+      if (e.toggle) for (const b of e.toggle.children) b.classList.toggle('on', b.textContent === MODES.find(x => x[0] === m)[1]);
+    }
   });
-  app.append(el('div', { class: 'bar' }, el('span', { class: 'n' }, 'All items:'), globalSeg,
-    el('span', { class: 'keys' }, 'Space flips the selected item in A/B · ↑/↓ or j/k move between items · click an image (side by side) to open it full size')));
+  const bar = el('div', { class: 'bar' }, el('span', { class: 'n' }, 'All items:'), globalSeg,
+    el('span', { class: 'keys' }, 'Click an image to open it full size · One at a time: click or press Space to switch versions · ↑/↓ or j/k move between items'));
+  app.append(bar);
+  // Links jump to a heading; keep it clear of the sticky bar, whose height changes when it wraps.
+  const setBarHeight = () => document.documentElement.style.setProperty('--bar', bar.offsetHeight + 'px');
+  setBarHeight();
+  window.addEventListener('resize', setBarHeight);
 
   const areas = P.areas && P.areas.length ? P.areas : [{ id: '', title: '' }];
   const byArea = id => P.items.filter(it => (it.area || '') === id || (!areas.some(a => a.id === it.area) && id === areas[0].id));
@@ -233,8 +260,8 @@
     if (o.detail) sec.append(el('p', { class: 'cap' }, o.detail));
     if (o.items && o.items.length) sec.append(el('p', { class: 'where' }, 'Seen in: ', o.items.flatMap((id, i) => [i ? ', ' : '', el('a', { href: '#' + id }, id)])));
     for (const ev of o.evidence || []) {
-      const p = makePair(ev, ev.narrow);
-      sec.append(el('div', { class: 'head' }, el('span', { class: 'n' }, ev.label || ''), seg([['sbs', 'Side by side'], ['ab', 'A/B']], p.mode, m => p.setMode(m))), p.box);
+      const p = makeUnit(ev, ev.narrow);
+      sec.append(el('div', { class: 'head evlabel' }, el('span', {}, ev.label || ''), p.views.length > 1 ? seg(MODES, p.mode, m => p.setMode(m)) : null), p.box);
     }
     app.append(sec);
   }
@@ -273,30 +300,32 @@
   const lb = document.getElementById('lb'), lbImg = lb.querySelector('img'), lbBar = lb.querySelector('.lbbar');
   const imageItems = () => items.filter(e => e.it.type === 'image');
   let lbState = null;
-  function openLightbox(st, side) { lbState = { st, side }; showLightbox(); lb.classList.add('open'); }
+  function openLightbox(st, index) { lbState = { st, index }; showLightbox(); lb.classList.add('open'); }
   function showLightbox() {
-    const { st, side } = lbState;
-    lbImg.src = st.unit[side];
+    const { st, index } = lbState;
+    const v = st.views[index];
+    lbImg.src = v.src;
     const id = (items.find(e => e.main === st) || {}).it;
     lbBar.innerHTML = '';
-    lbBar.append(el('b', {}, id ? id.id : ''), '  ', el('b', { class: side }, LABEL[side]), '   Space: flip · ←/→: next · Esc: close');
+    lbBar.append(el('b', {}, id ? id.id : ''), '  ', el('b', { class: v.tone }, v.label), `   Space: next version (${index + 1} of ${st.views.length}) · ←/→: next item · Esc: close`);
   }
-  lbImg.addEventListener('click', () => { lbState.side = lbState.side === 'before' ? 'after' : 'before'; showLightbox(); });
+  const nextView = () => { lbState.index = (lbState.index + 1) % lbState.st.views.length; showLightbox(); };
+  lbImg.addEventListener('click', nextView);
   lb.addEventListener('click', ev => { if (ev.target === lb) lb.classList.remove('open'); });
   document.addEventListener('keydown', ev => {
     if (lb.classList.contains('open')) {
       if (ev.key === 'Escape') lb.classList.remove('open');
-      else if (ev.key === ' ') { ev.preventDefault(); lbState.side = lbState.side === 'before' ? 'after' : 'before'; showLightbox(); }
+      else if (ev.key === ' ') { ev.preventDefault(); nextView(); }
       else if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
         const list = imageItems();
         const i = list.findIndex(e => e.main === lbState.st);
         const next = list[Math.max(0, Math.min(list.length - 1, i + (ev.key === 'ArrowRight' ? 1 : -1)))];
-        if (next) { lbState.st = next.main; showLightbox(); }
+        if (next) { lbState = { st: next.main, index: Math.min(lbState.index, next.main.views.length - 1) }; showLightbox(); }
       }
       return;
     }
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes((ev.target.tagName || ''))) return;
-    if (ev.key === ' ' && focused && focused.main.mode === 'ab') { ev.preventDefault(); focused.main.flip(); }
+    if (ev.key === ' ' && focused && focused.main.mode === 'flip' && focused.main.flip) { ev.preventDefault(); focused.main.flip(); }
     else if (['ArrowDown', 'j', 'ArrowUp', 'k'].includes(ev.key) && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
       const i = focused ? items.indexOf(focused) : -1;
       const next = items[Math.max(0, Math.min(items.length - 1, i + (ev.key === 'ArrowDown' || ev.key === 'j' ? 1 : -1)))];

@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Render a before/after manifest into one self-contained, offline HTML page.
 
-Usage: render-page.py MANIFEST.json OUT.html [--max-mib N]
+Usage: render-page.py MANIFEST.json OUT.html [--max-mib N] [--template PAGE.html]
 
 Every file the manifest names is embedded as a data URI, so the page works when moved,
 mailed or opened without a network. Paths in the manifest are relative to the manifest.
+A comparison names its files as "before" and "after", or as a "views" list of any length
+(a design reference, a third build, one annotated crop).
 Images are re-encoded as WebP (quality 85) when Pillow is installed, which keeps a page of
-a hundred full-screen pairs near 10 MiB; set "lossless": true on an item, a zoom or a piece
-of evidence when exact colours matter. Without Pillow the original bytes are embedded.
+a hundred full-screen pairs near 13 MiB. Zooms and evidence, and any unit marked
+"lossless": true, are embedded as lossless WebP, so their pixels stay exact.
+Without Pillow the original bytes are embedded.
 Exit codes: 0 rendered, 1 bad input, 2 files missing.
 """
 import argparse
@@ -41,11 +44,10 @@ def data_uri(path, lossless):
         img = img.convert('RGBA' if img.mode in ('RGBA', 'LA', 'P') else 'RGB')
         buf = io.BytesIO()
         if lossless:
-            img.save(buf, 'PNG', optimize=True)
-            mime = 'image/png'
+            img.save(buf, 'WEBP', lossless=True, method=6)
         else:
             img.save(buf, 'WEBP', quality=WEBP_QUALITY, method=6)
-            mime = 'image/webp'
+        mime = 'image/webp'
         raw = buf.getvalue()
     else:
         with open(path, 'rb') as f:
@@ -53,12 +55,14 @@ def data_uri(path, lossless):
     return f'data:{mime};base64,{base64.b64encode(raw).decode()}'
 
 
+def read_lines(path):
+    with open(path, encoding='utf-8', errors='replace') as f:
+        return f.read().splitlines()
+
+
 def text_sides(before_path, after_path):
     """Return per-side line lists marked ' ', '-' or '+', so the page can shade changed lines."""
-    def read(p):
-        with open(p, encoding='utf-8', errors='replace') as f:
-            return f.read().splitlines()
-    a, b = read(before_path), read(after_path)
+    a, b = read_lines(before_path), read_lines(after_path)
     left, right = [], []
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
         if tag == 'equal':
@@ -83,19 +87,42 @@ class Embedder:
         return p
 
     def unit(self, unit, where):
-        """Embed one {type, before, after} unit in place. Returns False when a file is missing."""
+        """Embed one comparison in place: {type, before, after} or {type, views: [{label, src}]}.
+
+        Returns False when a file is missing.
+        """
         t = unit.get('type', 'image')
         if t not in TYPES:
             raise ValueError(f'{where}: type must be one of {sorted(TYPES)}, got {t!r}')
         unit['type'] = t
-        b, a = self.path(unit.get('before', '')), self.path(unit.get('after', ''))
-        if not (b and a):
+        lossless = bool(unit.get('lossless'))
+        views = unit.get('views')
+        if views is None:
+            b, a = self.path(unit.get('before', '')), self.path(unit.get('after', ''))
+            if not (b and a):
+                return False
+            if t == 'text':
+                unit['before'], unit['after'] = text_sides(b, a)
+            else:
+                unit['before'], unit['after'] = data_uri(b, lossless), data_uri(a, lossless)
+            return True
+        if not isinstance(views, list) or not views or not all(isinstance(v, dict) and v.get('src') for v in views):
+            raise ValueError(f'{where}: "views" must be a non-empty list of {{"label", "src"}} objects')
+        paths = [self.path(v['src']) for v in views]
+        if not all(paths):
             return False
         if t == 'text':
-            unit['before'], unit['after'] = text_sides(b, a)
+            pick = unit.get('compare', [0, 1] if len(views) == 2 else None)
+            if pick is not None and (len(pick) != 2 or not all(isinstance(i, int) and 0 <= i < len(views) for i in pick)):
+                raise ValueError(f'{where}: "compare" must name two view indexes, got {pick!r}')
+            for v, p in zip(views, paths):
+                v['src'] = [[' ', line] for line in read_lines(p)]
+            # Only the two compared views get their changed lines shaded.
+            if pick:
+                views[pick[0]]['src'], views[pick[1]]['src'] = text_sides(paths[pick[0]], paths[pick[1]])
         else:
-            lossless = bool(unit.get('lossless'))
-            unit['before'], unit['after'] = data_uri(b, lossless), data_uri(a, lossless)
+            for v, p in zip(views, paths):
+                v['src'] = data_uri(p, lossless or bool(v.get('lossless')))
         return True
 
 
@@ -104,6 +131,8 @@ def main():
     ap.add_argument('manifest')
     ap.add_argument('out')
     ap.add_argument('--max-mib', type=float, default=60, help='warn when the page is larger than this (default 60)')
+    ap.add_argument('--template', default=TEMPLATE,
+                    help='page to fill instead of the bundled one; it must contain /*__PAYLOAD__*/')
     args = ap.parse_args()
 
     try:
@@ -142,8 +171,15 @@ def main():
             print('  ' + p, file=sys.stderr)
         return 2
 
-    with open(TEMPLATE, encoding='utf-8') as f:
-        template = f.read()
+    try:
+        with open(args.template, encoding='utf-8') as f:
+            template = f.read()
+    except OSError as e:
+        print(f'cannot read template: {e}', file=sys.stderr)
+        return 1
+    if '/*__PAYLOAD__*/' not in template:
+        print(f'{args.template} has no /*__PAYLOAD__*/ marker, so the manifest has nowhere to go', file=sys.stderr)
+        return 1
     # "</" inside the JSON would end the script element early.
     payload = json.dumps(m, ensure_ascii=False).replace('</', '<\\/')
     page = template.replace('/*__PAYLOAD__*/', payload, 1)
