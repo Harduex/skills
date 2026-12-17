@@ -1,5 +1,14 @@
 # Changelog
 
+## v5.12.0
+
+- **`capture-before-after` can be an agent's own check.** Its description now also triggers
+  when an agent needs to see how its change altered an output. A new section, "Checking a
+  change for yourself", treats the measurements as the result: an item the change must leave
+  alone passes only when it reads "same", every changed pair is looked at with its zoom
+  crops, and the page is rendered only when a person will read it. `verify-before-done`
+  points to the same use.
+
 ## v5.11.1
 
 - **`capture-before-after` takes stills as screenshots, not frames from a film.** A still cut
