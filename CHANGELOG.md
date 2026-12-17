@@ -1,5 +1,24 @@
 # Changelog
 
+## v5.11.0
+
+- **`capture-before-after` shows any number of versions, side by side by default.** An
+  item or a piece of evidence can list any number of views, such as a design reference, a
+  third build or the steps of a flow, or a single image. Before and after stay the
+  two-view shorthand. The page now opens side by side, because the reviewers did not
+  know how to use the A/B flip. That mode is now "One at a time" and shows which view is
+  on screen ("2 of 3"). SKILL.md now says the page is a default to extend, and
+  `render-page.py --template` renders a run's own layout. A recoloured icon of a few
+  dozen pixels used to read "No visible change"; it now counts as changed and gets a
+  zoom crop, and only changes under 4 pixels, which are antialiasing, count as the same.
+  Zoom crops embed as lossless WebP and skip regions larger than a quarter of the shot,
+  which shrank a 116-item page from 25 MiB to 13 MiB. Side by side sizes each column to
+  its image, so small crops sit next to each other instead of up to 475 px apart, and
+  every image in a row starts level under its label. Index links no longer hide headings
+  under the sticky bar. A fresh agent built a three-version page from the docs alone. It
+  found a zoom crop that fell out of step with three views, plus five documentation gaps,
+  and all six were fixed.
+
 ## v5.10.0
 
 - **New skill: `capture-before-after`.** It captures the same items from two versions of a
