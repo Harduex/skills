@@ -1,6 +1,6 @@
 ---
 name: address-comments
-description: "Validates and addresses reviewer feedback on the current branch's merge/pull request — comments fetched from GitLab or GitHub via their CLIs (glab, gh), or pasted into the chat. Use when asked to fetch, read, or check MR/PR review comments, validate whether they are real concerns worth fixing, implement or answer them, reply to review threads, or when the user pastes reviewer comments or a list of feedback items to address. Also for analyzing an MR/PR discussion to recommend a course of action."
+description: "Validates and addresses reviewer feedback on the current branch's merge/pull request — comments fetched from GitLab or GitHub via their CLIs (glab, gh), or pasted into the chat. Use when asked to fetch, read, or check MR/PR review comments (even a single one, from a person or a bot), validate whether they are real concerns worth fixing, implement or answer them, reply to review threads, or when the user pastes reviewer comments or a list of feedback items to address. Also for analyzing an MR/PR discussion to recommend a course of action. Load it before looking into the first comment, even when the answer seems obvious."
 ---
 
 # Address Review Comments
