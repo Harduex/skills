@@ -1,5 +1,12 @@
 # Changelog
 
+## v5.12.1
+
+- **`address-comments` loads for a single comment too.** An agent asked to check one review
+  comment treated it as a quick fact check and replied without the skill's reply
+  conventions. The description, the only part read before a skill loads, now names a single
+  comment from a person or a bot, and says to load the skill before looking into it.
+
 ## v5.12.0
 
 - **`capture-before-after` can be an agent's own check.** Its description now also triggers
