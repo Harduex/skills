@@ -1,5 +1,13 @@
 # Changelog
 
+## v5.13.1
+
+- **`write-a-skill` gives large downloads a place the user can choose.** Its storage rule
+  covered settings and caches only, so a skill that needs AI models could hide gigabytes in
+  a cache folder. Such files now go into a folder named after the skill, in a visible place
+  that several skills can share. The user can choose another place, and the skill asks
+  before it downloads anything.
+
 ## v5.13.0
 
 - **`prototyping-ui` covers every device from the first version.** A prototype now starts
