@@ -1,5 +1,14 @@
 # Changelog
 
+## v5.13.0
+
+- **`prototyping-ui` covers every device from the first version.** A prototype now starts
+  with each device size and theme the product supports, and its switches sit together in
+  one bar that stays visible at every window size. Before drawing a part, the agent looks
+  for the product's own one and copies it, and it checks for open work that will change
+  the screen. The page keeps private details out. Each round gets one quick look instead
+  of a test suite, so token use stays low.
+
 ## v5.12.1
 
 - **`address-comments` loads for a single comment too.** An agent asked to check one review
