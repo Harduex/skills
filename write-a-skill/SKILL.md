@@ -46,6 +46,13 @@ never in the skill folder, which updates replace. Caches go in
 `${XDG_CACHE_HOME:-$HOME/.cache}/<skill-name>/`. Claude Code's `${CLAUDE_PLUGIN_DATA}`
 is not portable: it is Claude-only, per plugin, and deleted on uninstall.
 
+Large downloads, such as AI models, are not a cache: the user must be able to
+find them, move them to another drive and share one place between skills. Put
+them in `<place>/<skill-name>/`. The default place is a visible folder in the
+home folder, such as `~/AI-models`, and the user can choose another one. Save
+that choice in the skill's config. Before a download, tell the user its source,
+size and folder, and wait for a yes.
+
 ## Frontmatter
 
 The Agent Skills spec allows exactly six fields; Claude Code adds optional
@@ -108,4 +115,5 @@ co-maintained set.
 - [ ] Concrete examples included; scripts handle their own errors
 - [ ] Cross-skill references follow the capability-vs-name rule
 - [ ] Any storage of its own lives in `${XDG_CONFIG_HOME:-$HOME/.config}/skills/<skill-name>/`
+- [ ] Large downloads go to a place the user can choose, never into a cache or the skill folder
 - [ ] Re-tested with the skill loaded; reported gaps folded back in
